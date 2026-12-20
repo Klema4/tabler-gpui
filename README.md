@@ -2,15 +2,7 @@
 
 [Tabler Icons](https://tabler.io/icons) for [GPUI](https://gpui.rs): a generated `IconName` enum, virtual SVG asset paths, [`TablerAssetSource`](src/asset.rs), and an [`Icon`](src/icon.rs) element.
 
-## Sync icons
-
-Tabler SVGs are not committed (6000+ files). Pull them from npm:
-
-```bash
-python3 scripts/sync_tabler.py
-```
-
-This reads `@tabler/icons` (installing it locally via `npm` when needed) and writes kebab-case files under `assets/svgs/`.
+Icons ship as a bundled tarball inside the crate — `cargo add tabler-gpui` is enough; no npm or sync step for app authors.
 
 ## Naming
 
@@ -45,16 +37,26 @@ div().child(Icon::new(IconName::Home).size_px(20.0));
 // or: div().child(Icon::from(IconName::Settings));
 ```
 
-For release builds, copy only the SVGs you need next to the binary:
+### Shipped app binaries
+
+For a release binary copied without the Cargo registry tree, bundle the SVGs you need:
 
 ```text
 assets/tabler-icons/<file>.svg
 ```
 
-Or set `TABLER_ICON_ASSETS_DIR` to a directory containing those files.
+Or set `TABLER_ICON_ASSETS_DIR` to that directory.
 
-During `cargo run`, icons resolve from this crate's `assets/svgs/` via a dev fallback on the virtual path.
+## Maintainers: bump Tabler version
+
+```bash
+python3 scripts/sync_tabler.py
+```
+
+This refreshes `assets/tabler-icons-<version>.tar.gz`, `assets/tabler-icons.version`, and `assets/TABLER_ICONS_LICENSE`, plus gitignored loose files under `assets/svgs/` for inspection.
 
 ## License
 
-MIT. Tabler Icons are MIT — see [Tabler license](https://github.com/tabler/tabler-icons/blob/main/LICENSE).
+MIT — Copyright (c) 2026 Adam Klement.
+
+Bundled SVG icons are [Tabler Icons](https://github.com/tabler/tabler-icons) (MIT). See [`assets/TABLER_ICONS_LICENSE`](assets/TABLER_ICONS_LICENSE).

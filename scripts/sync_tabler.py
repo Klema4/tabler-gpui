@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy outline + filled Tabler SVGs from @tabler/icons into assets/svgs/."""
+"""Refresh bundled Tabler icons: loose SVGs (gitignored), tarball, and license."""
 
 from __future__ import annotations
 
@@ -7,11 +7,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / "assets" / "svgs"
-MARKER = DEST / ".version"
+VERSION_FILE = ROOT / "assets" / "tabler-icons.version"
+LICENSE_DEST = ROOT / "assets" / "TABLER_ICONS_LICENSE"
 
 
 def pascal(value: str) -> str:
@@ -62,13 +64,43 @@ def collect_entries(source: Path) -> list[tuple[str, Path]]:
     return entries
 
 
+def write_tarball(svg_dir: Path, version: str) -> Path:
+    archive = ROOT / "assets" / f"tabler-icons-{version}.tar.gz"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    files = sorted(svg_dir.glob("*.svg"))
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in files:
+            tar.add(path, arcname=path.name)
+    return archive
+
+
+def copy_license(source: Path) -> None:
+    for candidate in (source / "LICENSE", source.parent / "LICENSE"):
+        if candidate.is_file():
+            LICENSE_DEST.write_text(candidate.read_text(encoding="utf-8"), encoding="utf-8")
+            return
+    raise SystemExit("Tabler LICENSE not found in @tabler/icons package")
+
+
+def remove_old_archives(version: str) -> None:
+    assets = ROOT / "assets"
+    for path in assets.glob("tabler-icons-*.tar.gz"):
+        if path.name != f"tabler-icons-{version}.tar.gz":
+            path.unlink()
+
+
 def main() -> None:
     source = find_tabler_icons()
-    version = (source / "package.json").read_text(encoding="utf-8")
-    m = re.search(r'"version"\s*:\s*"([^"]+)"', version)
+    pkg_text = (source / "package.json").read_text(encoding="utf-8")
+    m = re.search(r'"version"\s*:\s*"([^"]+)"', pkg_text)
     ver = m.group(1) if m else "unknown"
-    if MARKER.is_file() and MARKER.read_text(encoding="utf-8").strip() == ver:
-        print(f"tabler @{ver} already synced")
+    archive = ROOT / "assets" / f"tabler-icons-{ver}.tar.gz"
+    if (
+        VERSION_FILE.is_file()
+        and VERSION_FILE.read_text(encoding="utf-8").strip() == ver
+        and archive.is_file()
+    ):
+        print(f"tabler @{ver} already bundled")
         return
 
     DEST.mkdir(parents=True, exist_ok=True)
@@ -103,10 +135,15 @@ def main() -> None:
         else:
             skipped += 1
 
-    MARKER.write_text(ver + "\n", encoding="utf-8")
+    archive = write_tarball(DEST, ver)
+    VERSION_FILE.write_text(ver + "\n", encoding="utf-8")
+    copy_license(source)
+    remove_old_archives(ver)
+
+    size_mb = archive.stat().st_size / (1024 * 1024)
     print(
         f"tabler @{ver}: +{added} added, ~{updated} updated, ={skipped} skipped, "
-        f"total={len(seen_files)}"
+        f"total={len(seen_files)}, archive={archive.name} ({size_mb:.2f} MiB)"
     )
 
 

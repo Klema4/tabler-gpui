@@ -2,8 +2,7 @@
 //!
 //! # Setup
 //!
-//! 1. Sync SVGs: `python3 scripts/sync_tabler.py`
-//! 2. Register the asset source when starting your app:
+//! Register the asset source when starting your app (icons ship inside this crate):
 //!
 //! ```ignore
 //! use gpui_platform::application;
@@ -57,8 +56,8 @@ impl IconName {
         icon_asset_path(
             self.file(),
             Some(format!(
-                "{}/assets/svgs/{}",
-                env!("CARGO_MANIFEST_DIR"),
+                "{}/{}",
+                env!("TABLER_ICON_SVG_ROOT"),
                 self.file()
             )),
         )

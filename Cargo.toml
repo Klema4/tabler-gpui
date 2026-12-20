@@ -9,6 +9,19 @@ readme = "README.md"
 keywords = ["gpui", "tabler", "icons", "ui"]
 categories = ["gui", "graphics"]
 build = "build.rs"
+include = [
+    "/src/**/*",
+    "/build.rs",
+    "/assets/tabler-icons-*.tar.gz",
+    "/assets/tabler-icons.version",
+    "/assets/TABLER_ICONS_LICENSE",
+    "/LICENSE",
+    "/README.md",
+]
 
 [dependencies]
 gpui = "0.3"
+
+[build-dependencies]
+flate2 = "1.1"
+tar = "0.4"

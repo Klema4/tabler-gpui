@@ -119,28 +119,16 @@ fn load_virtual(request: &IconRequest) -> Result<Option<Cow<'static, [u8]>>> {
 mod tests {
     use super::*;
     use gpui::AssetSource;
-    use std::path::Path;
 
     #[test]
     fn loads_svg_via_dev_path_suffix() {
-        let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
-        let svg_dir = manifest.join("assets/svgs");
-        if !svg_dir.is_dir() {
+        use crate::IconName;
+
+        if IconName::all().is_empty() {
             return;
         }
-        let file = fs::read_dir(&svg_dir)
-            .unwrap()
-            .filter_map(|e| e.ok())
-            .find(|e| e.path().extension().is_some_and(|x| x == "svg"));
-        let Some(entry) = file else {
-            return;
-        };
-        let name = entry.file_name().to_string_lossy().into_owned();
-        let dev = entry.path();
-        let path = icon_asset_path(
-            Box::leak(name.clone().into_boxed_str()),
-            Some(dev.to_string_lossy().into_owned()),
-        );
+        let icon = IconName::Home;
+        let path = icon.asset_path();
         let bytes = TablerAssetSource
             .load(&path)
             .unwrap()
