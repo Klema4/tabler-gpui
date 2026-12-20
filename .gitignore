@@ -1,0 +1,4 @@
+/target/
+/node_modules/
+/assets/svgs/*.svg
+!/assets/svgs/.gitkeep
